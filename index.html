@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071b3b">
+<title>MOLI Saque Tracker</title>
+<style>
+:root{--navy:#071b3b;--blue:#1267b1;--sky:#49b9e9;--bg:#f2f6fb;--ink:#14243a;--muted:#68788d;--line:#dce5ef;--green:#168653;--red:#c43c4b;--amber:#a66b00}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:linear-gradient(120deg,var(--navy),#104b83);color:white;padding:22px max(18px,env(safe-area-inset-left)) 20px}
+.head{max-width:1100px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-size:12px;letter-spacing:2px;color:#a9ddff;font-weight:800}.head h1{font-size:25px;margin:5px 0}.head p{margin:0;color:#d1e7f7;font-size:13px}.logo{border:1px solid #6eb9e8;border-radius:13px;padding:9px 12px;font-weight:900;letter-spacing:1px}
+main{max-width:1100px;margin:18px auto;padding:0 14px 40px}.tabs{display:flex;gap:8px;overflow:auto;padding:3px 0 12px}.tab,button{border:0;border-radius:11px;padding:12px 15px;font-size:14px;font-weight:700;cursor:pointer}.tab{background:#e3ebf4;color:#36506d;white-space:nowrap}.tab.active{background:var(--navy);color:white}
+.panel{display:none}.panel.active{display:block}.card{background:white;border:1px solid var(--line);border-radius:17px;padding:16px;margin:0 0 14px;box-shadow:0 3px 12px #102c4b0a}.card h2{font-size:17px;margin:0 0 13px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+label{display:block;font-size:12px;color:var(--muted);font-weight:700;margin:0 0 6px}input,select{width:100%;min-height:46px;border:1px solid #cbd8e6;border-radius:10px;padding:10px 12px;font-size:16px;background:white;color:var(--ink)}
+button.primary{background:var(--blue);color:white}button.dark{background:var(--navy);color:white}button.light{background:#eaf2f9;color:#17466f}button.danger{background:#fff0f1;color:var(--red)}button:disabled{opacity:.45}button{touch-action:manipulation;-webkit-appearance:none}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.metric{background:#f3f7fb;border-radius:12px;padding:12px}.metric small{display:block;color:var(--muted);font-size:11px;font-weight:700}.metric strong{font-size:25px;display:block;margin-top:4px}.metric em{font-size:11px;color:var(--muted);font-style:normal}
+.rating-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.rate{min-height:76px;border:2px solid var(--line);background:white;border-radius:13px;text-align:left;padding:11px}.rate strong{display:block;font-size:17px}.rate span{font-size:12px;color:var(--muted)}.rate.selected{border-color:var(--blue);background:#edf7ff;box-shadow:0 0 0 2px #c5e7ff}
+.serve-row{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0;font-size:13px}.pill{font-size:11px;border-radius:30px;padding:5px 8px;background:#edf2f7}.pos{color:var(--green)}.neg{color:var(--red)}.muted{color:var(--muted)}.note{font-size:12px;line-height:1.5;color:var(--muted)}
+canvas{width:100%;height:230px;display:block}.chart-title{font-size:13px;font-weight:800;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{text-align:left;padding:10px 7px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:11px}
+.empty{padding:20px;text-align:center;color:var(--muted);font-size:13px}
+@media(min-width:760px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.rating-grid{grid-template-columns:repeat(4,1fr)}main{padding-top:8px}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.two .card{height:fit-content}}
+@media(max-width:420px){.grid3{grid-template-columns:repeat(2,1fr)}.head h1{font-size:21px}.logo{font-size:12px}}
+</style>
+</head>
+<body>
+<header><div class="head"><div><div class="brand">MOLIVOLEIBOL · ANÁLISIS DE RENDIMIENTO</div><h1>SAQUE TRACKER</h1><p>Velocidad · valoración · rendimiento por jugadora</p></div><div class="logo">MOLI</div></div></header>
+<main>
+<nav class="tabs">
+<button type="button" class="tab active" data-tab="registro">Registro en vivo</button><button type="button" class="tab" data-tab="analisis">Análisis</button><button type="button" class="tab" data-tab="plantel">Insertar equipo</button><button type="button" class="tab" data-tab="historial">Historial</button>
+</nav>
+<section id="registro" class="panel active">
+<div class="card"><h2>Partido actual</h2><div class="grid">
+<div><label>Rival</label><input id="rival" placeholder="Nombre del equipo rival"></div>
+<div><label>Fecha</label><input id="fecha" type="date"></div>
+<div><label>Categoría</label><select id="categoria">
+<option value="">Selecciona categoría</option>
+<option>Sub-13</option>
+<option>Sub-15</option>
+<option>Sub-17</option>
+<option>Mayores</option>
+</select></div>
+<div><label>Partido / torneo</label><input id="torneo" placeholder="Ej. Liga Nacional"></div>
+</div><div class="actions"><button type="button" class="primary" id="startMatch">Iniciar / actualizar partido</button><span id="matchStatus" class="note" style="align-self:center"></span></div></div>
+<div class="two">
+<div class="card"><h2>Registrar saque</h2>
+<div style="margin-bottom:12px"><label>Jugadora</label><select id="playerSelect"><option value="">Selecciona jugadora</option></select></div>
+<div class="grid">
+<div><label>Set</label><select id="setSelect"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+<div><label>Velocidad (km/h)</label><input id="speed" type="number" min="0" max="150" step="1" inputmode="decimal" placeholder="Ej. 85"></div>
+</div>
+<label style="margin-top:14px">Valoración del saque</label>
+<div class="rating-grid">
+<button type="button" class="rate" data-rate="ace"><strong class="pos"># · ACE</strong><span>Punto directo (+3)</span></button>
+<button type="button" class="rate" data-rate="positive"><strong class="pos">+ · Positivo</strong><span>Perjudica recepción (+2)</span></button>
+<button type="button" class="rate" data-rate="easy"><strong class="neg">− · Fácil</strong><span>Recepción óptima (−1)</span></button>
+<button type="button" class="rate" data-rate="error"><strong class="neg">− · Error</strong><span>Punto para rival (−2)</span></button>
+</div>
+<div class="actions"><button type="button" class="primary" id="addServe">Guardar saque</button><button type="button" class="light" id="clearForm">Limpiar</button></div>
+<p class="note">Cada saque queda asociado a la jugadora, partido, set, velocidad y valoración seleccionada.</p>
+</div>
+<div class="card"><h2>Resumen del partido</h2><div class="grid3">
+<div class="metric"><small>SAQUES</small><strong id="mTotal">0</strong></div><div class="metric"><small>VELOCIDAD MEDIA</small><strong id="mAvg">—</strong><em>km/h</em></div><div class="metric"><small>MÁXIMA</small><strong id="mMax">—</strong><em>km/h</em></div><div class="metric"><small>ACE</small><strong id="mAce">0</strong></div><div class="metric"><small>POSITIVOS</small><strong id="mPos">0</strong></div><div class="metric"><small>ÍNDICE</small><strong id="mIndex">—</strong><em>/ 100</em></div>
+</div><div class="chart-title">Últimos saques registrados</div><div id="recent"></div></div>
+</div>
+</section>
+<section id="analisis" class="panel">
+<div class="card"><h2>Filtros de análisis</h2><div class="grid"><div><label>Partido</label><select id="analysisMatch"><option value="all">Todos los partidos</option></select></div><div><label>Jugadora</label><select id="analysisPlayer"><option value="all">Todas las jugadoras</option></select></div></div></div>
+<div class="card"><h2>Indicadores de rendimiento</h2><div class="grid3">
+<div class="metric"><small>SAQUES</small><strong id="aTotal">0</strong></div><div class="metric"><small>VELOCIDAD MEDIA</small><strong id="aAvg">—</strong><em>km/h</em></div><div class="metric"><small>VELOCIDAD MÁXIMA</small><strong id="aMax">—</strong><em>km/h</em></div><div class="metric"><small>ACE + POSITIVOS</small><strong id="aGood">0%</strong></div><div class="metric"><small>ERRORES</small><strong id="aErrors">0%</strong></div><div class="metric"><small>ÍNDICE DE SAQUE</small><strong id="aIndex">—</strong><em>/ 100</em></div>
+</div><p class="note">Índice de saque (0–100): convierte el promedio de la escala −2 a +3 a una escala porcentual. ACE = 100; positivo = 80; saque fácil = 20; error = 0. ACE + positivos muestra el porcentaje de saques que generan ventaja o punto directo.</p></div>
+<div class="two"><div class="card"><h2>Velocidad por jugadora</h2><canvas id="speedChart" width="700" height="260"></canvas></div><div class="card"><h2>Distribución de valoraciones</h2><canvas id="ratingChart" width="700" height="260"></canvas></div></div>
+<div class="card"><h2>Detalle por jugadora</h2><div style="overflow:auto"><table><thead><tr><th>Jugadora</th><th>Saques</th><th>Media</th><th>Máx.</th><th>ACE</th><th>Índice</th></tr></thead><tbody id="playerStats"></tbody></table></div></div>
+</section>
+<section id="plantel" class="panel">
+<div class="card">
+<h2>Insertar equipo</h2>
+<p class="note">Crea el plantel manualmente. Selecciona categoría y equipo, y agrega a cada jugadora con su dorsal y posición de juego.</p>
+<div class="grid">
+<div><label>Categoría</label><select id="rosterCategory"><option>Sub-13</option><option>Sub-15</option><option>Sub-17</option><option>Mayores</option></select></div>
+<div><label>Nombre del equipo</label><input id="rosterTeam" placeholder="Ej. Molivoleibol"></div>
+</div>
+<div class="grid" style="margin-top:12px">
+<div><label>Nombre de jugadora</label><input id="entryName" placeholder="Nombre y apellido"></div>
+<div><label>Número de camiseta</label><input id="entryNumber" type="number" min="0" max="99" inputmode="numeric" placeholder="Ej. 1"></div>
+<div><label>Posición de juego</label><select id="entryPosition"><option value="">Seleccionar posición</option><option>Armadora</option><option>Opuesta</option><option>Punta / Receptora</option><option>Central</option><option>Líbero</option></select></div>
+</div>
+<div class="actions"><button type="button" class="primary" id="addDraftPlayer">+ Agregar al equipo</button><button type="button" class="light" id="loadRoster">Cargar equipo guardado</button></div>
+<div class="chart-title">Jugadoras del equipo</div>
+<div id="draftRoster" class="note">Todavía no has agregado jugadoras.</div>
+<div class="actions"><button type="button" class="primary" id="saveRoster">Guardar equipo</button><button type="button" class="light" id="clearDraft">Vaciar lista</button></div>
+<div id="roster" style="margin-top:12px"></div>
+</div></section>
+<section id="historial" class="panel"><div class="card"><h2>Historial de partidos</h2><div id="matches"></div><div class="actions"><button type="button" class="light" id="exportCsv">Exportar saques a CSV</button><button type="button" class="light" id="exportJson">Copia de seguridad (JSON)</button><label class="light" style="display:inline-flex;align-items:center;padding:12px 15px;border-radius:11px;cursor:pointer">Restaurar JSON<input id="importJson" type="file" accept="application/json" style="display:none"></label></div><p class="note">Los datos se guardan en este navegador del iPad. Exporta periódicamente una copia JSON para respaldarlos o trasladarlos a otro dispositivo.</p></div></section>
+</main>
+<script>
+const KEY='moli_saque_tracker_v1';
+let db=JSON.parse(localStorage.getItem(KEY)||'null')||{players:[{id:'p1',name:'Mireya Maldonado',number:1}],matches:[],serves:[],current:null};
+let selectedRate='';
+const rates={ace:{label:'ACE',score:3},positive:{label:'Positivo',score:2},easy:{label:'Fácil',score:-1},error:{label:'Error',score:-2}};
+const $=id=>document.getElementById(id);
+const save=()=>localStorage.setItem(KEY,JSON.stringify(db));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const currentMatch=()=>db.matches.find(m=>m.id===db.current);
+const servesFor=(arr)=>arr.filter(s=>!analysisMatch.value||analysisMatch.value==='all'||s.matchId===analysisMatch.value);
+function stats(arr){let n=arr.length, speeds=arr.map(s=>Number(s.speed)).filter(x=>Number.isFinite(x)&&x>0), sum=arr.reduce((a,s)=>a+rates[s.rate].score,0);return {n,avg:speeds.length? speeds.reduce((a,b)=>a+b,0)/speeds.length:null,max:speeds.length?Math.max(...speeds):null,ace:arr.filter(s=>s.rate==='ace').length,pos:arr.filter(s=>s.rate==='positive').length,easy:arr.filter(s=>s.rate==='easy').length,error:arr.filter(s=>s.rate==='error').length,index:n?Math.round(((sum/n)+2)/5*100):null,good:n?Math.round((arr.filter(s=>s.rate==='ace'||s.rate==='positive').length/n)*100):0};}
+function setMetric(id,v){$(id).textContent=v}
+function refresh(){
+let activeCategory=$('categoria').value;
+let matchPlayers=db.players.filter(p=>!activeCategory||p.category===activeCategory);
+$('playerSelect').innerHTML='<option value="">Selecciona jugadora</option>'+matchPlayers.map(p=>`<option value="${p.id}">#${esc(p.number)} · ${esc(p.name)}</option>`).join('');
+$('analysisPlayer').innerHTML='<option value="all">Todas las jugadoras</option>'+db.players.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
+$('analysisMatch').innerHTML='<option value="all">Todos los partidos</option>'+db.matches.map(m=>`<option value="${m.id}">${esc(m.date)} · ${esc(m.rival||'Sin rival')}</option>`).join('');
+let m=currentMatch();$('matchStatus').textContent=m?`Activo: ${m.rival||'Sin rival'} · ${m.date}`:'No hay partido activo';
+let arr=m?db.serves.filter(s=>s.matchId===m.id):[],st=stats(arr);
+setMetric('mTotal',st.n);setMetric('mAvg',st.avg===null?'—':st.avg.toFixed(1));setMetric('mMax',st.max??'—');setMetric('mAce',st.ace);setMetric('mPos',st.pos);setMetric('mIndex',st.index??'—');
+$('recent').innerHTML=arr.slice(-5).reverse().map(s=>{let p=db.players.find(p=>p.id===s.playerId);return `<div class="serve-row"><span>#${esc(p?.number)} ${esc(p?.name)} · Set ${s.set}<br><span class="muted">${rates[s.rate].label}</span></span><b>${s.speed||'—'} km/h</b><span class="pill">${rates[s.rate].score>0?'+':''}${rates[s.rate].score}</span></div>`}).join('')||'<div class="empty">Todavía no hay saques registrados.</div>';
+renderRoster();renderMatches();renderAnalysis();
+}
+function renderRoster(){
+let cat=$('rosterCategory').value,team=$('rosterTeam').value.trim();
+let list=db.players.filter(p=>p.category===cat&&(!team||p.team===team));
+$('roster').innerHTML=list.map(p=>`<div class="serve-row"><span><b>#${esc(p.number)}</b> · ${esc(p.name)}<br><span class="muted">${esc(p.position||'Posición no indicada')} · ${esc(p.category||'Sin categoría')} · ${esc(p.team||'Equipo')}</span></span><button type="button" class="danger" data-remove="${p.id}">Eliminar</button></div>`).join('')||'<div class="empty">No hay una lista guardada para esta categoría/equipo.</div>';
+document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{if(confirm('¿Eliminar esta jugadora? Sus registros históricos se conservarán.')){db.players=db.players.filter(p=>p.id!==b.dataset.remove);save();refresh()}});
+}
+function renderMatches(){$('matches').innerHTML=db.matches.slice().reverse().map(m=>{let n=db.serves.filter(s=>s.matchId===m.id).length;return `<div class="serve-row"><span><b>${esc(m.rival||'Sin rival')}</b><br><span class="muted">${esc(m.date)} · ${esc(m.category||'')}</span></span><span>${n} saques</span><button type="button" class="light" data-open="${m.id}">Ver</button></div>`}).join('')||'<div class="empty">Aún no hay partidos guardados.</div>';document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{db.current=b.dataset.open;let m=currentMatch();$('rival').value=m.rival;$('fecha').value=m.date;$('categoria').value=m.category;$('torneo').value=m.tournament;save();document.querySelector('[data-tab="registro"]').click();refresh()})}
+function renderAnalysis(){
+let arr=db.serves.filter(s=>(analysisMatch.value==='all'||s.matchId===analysisMatch.value)&&(analysisPlayer.value==='all'||s.playerId===analysisPlayer.value)),st=stats(arr);
+setMetric('aTotal',st.n);setMetric('aAvg',st.avg===null?'—':st.avg.toFixed(1));setMetric('aMax',st.max??'—');setMetric('aGood',st.good+'%');setMetric('aErrors',(st.n?Math.round(st.error/st.n*100):0)+'%');setMetric('aIndex',st.index??'—');
+let rows=db.players.map(p=>{let a=arr.filter(s=>s.playerId===p.id),x=stats(a);return a.length?`<tr><td>#${esc(p.number)} ${esc(p.name)}</td><td>${x.n}</td><td>${x.avg?.toFixed(1)??'—'}</td><td>${x.max??'—'}</td><td>${x.ace}</td><td><b>${x.index}</b></td></tr>`:''}).join('');
+$('playerStats').innerHTML=rows||'<tr><td colspan="6" class="muted">Sin datos para los filtros seleccionados.</td></tr>';
+drawSpeed(arr);drawRatings(st);
+}
+function drawSpeed(arr){let c=$('speedChart'),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);let vals=db.players.map(p=>({name:p.name.split(' ')[0],v:stats(arr.filter(s=>s.playerId===p.id)).avg})).filter(x=>x.v!==null);if(!vals.length){ctx.fillStyle='#68788d';ctx.font='18px sans-serif';ctx.fillText('Sin datos todavía',20,40);return}let max=Math.max(110,...vals.map(x=>x.v)),w=(c.width-70)/vals.length;vals.forEach((x,i)=>{let h=x.v/max*180,xx=45+i*w;ctx.fillStyle='#1683c7';ctx.fillRect(xx,205-h,w*.55,h);ctx.fillStyle='#14243a';ctx.font='15px sans-serif';ctx.fillText(x.v.toFixed(0),xx,195-h);ctx.fillStyle='#68788d';ctx.font='12px sans-serif';ctx.fillText(x.name,xx,228)})}
+function drawRatings(st){let c=$('ratingChart'),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);let vals=[['ACE',st.ace,'#168653'],['Positivo',st.pos,'#49b9e9'],['Fácil',st.easy,'#d69a27'],['Error',st.error,'#c43c4b']];let total=vals.reduce((a,x)=>a+x[1],0);if(!total){ctx.fillStyle='#68788d';ctx.font='18px sans-serif';ctx.fillText('Sin datos todavía',20,40);return}let x=24,y=28;vals.forEach(([name,n,color])=>{let pct=n/total;ctx.fillStyle=color;ctx.fillRect(x,y,Math.max(2,pct*620),34);ctx.fillStyle='#14243a';ctx.font='14px sans-serif';ctx.fillText(`${name}: ${n} (${Math.round(pct*100)}%)`,x,y+58);y+=52})}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab,.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active');if(b.dataset.tab==='analisis')renderAnalysis()});
+document.querySelectorAll('.rate').forEach(b=>b.onclick=()=>{selectedRate=b.dataset.rate;document.querySelectorAll('.rate').forEach(x=>x.classList.toggle('selected',x===b))});
+$('startMatch').onclick=()=>{let date=$('fecha').value||new Date().toISOString().slice(0,10);let m=currentMatch();if(m&&confirm('¿Actualizar los datos del partido activo?')){Object.assign(m,{rival:$('rival').value,date,category:$('categoria').value,tournament:$('torneo').value})}else{let id='m'+Date.now();db.matches.push({id,rival:$('rival').value,date,category:$('categoria').value,tournament:$('torneo').value});db.current=id}save();refresh()};
+$('addServe').onclick=()=>{let playerId=$('playerSelect').value,speed=Number($('speed').value);if(!currentMatch()){alert('Primero inicia o selecciona un partido.');return}if(!playerId){alert('Selecciona una jugadora.');return}if(!selectedRate){alert('Selecciona la valoración del saque.');return}if(!Number.isFinite(speed)||speed<=0||speed>150){alert('Ingresa una velocidad válida en km/h.');return}db.serves.push({id:'s'+Date.now(),matchId:db.current,playerId,speed,set:$('setSelect').value,rate:selectedRate,createdAt:new Date().toISOString()});save();$('speed').value='';selectedRate='';document.querySelectorAll('.rate').forEach(x=>x.classList.remove('selected'));refresh()};
+$('clearForm').onclick=()=>{$('speed').value='';selectedRate='';document.querySelectorAll('.rate').forEach(x=>x.classList.remove('selected'))};
+let draftPlayers=[];
+function renderDraft(){
+$('draftRoster').innerHTML=draftPlayers.length?draftPlayers.map((p,i)=>`<div class="serve-row"><span><b>#${esc(p.number)}</b> · ${esc(p.name)}<br><span class="muted">${esc(p.position)}</span></span><button type="button" class="danger" data-draft-remove="${i}">Quitar</button></div>`).join(''):'Todavía no has agregado jugadoras.';
+document.querySelectorAll('[data-draft-remove]').forEach(b=>b.onclick=()=>{draftPlayers.splice(Number(b.dataset.draftRemove),1);renderDraft()});
+}
+$('addDraftPlayer').onclick=()=>{
+let name=$('entryName').value.trim(),number=$('entryNumber').value.trim(),position=$('entryPosition').value;
+if(!name||number===''||!position){
+  alert('Falta completar un dato: nombre, número de camiseta y posición.');
+  if(!name) $('entryName').focus();
+  else if(number==='') $('entryNumber').focus();
+  else $('entryPosition').focus();
+  return;
+}
+if(draftPlayers.some(p=>String(p.number)===String(number))){alert('Ese número de camiseta ya está registrado en esta lista.');return}
+draftPlayers.push({name,number,position});
+$('entryName').value='';$('entryNumber').value='';$('entryPosition').value='';
+renderDraft();
+};
+$('saveRoster').onclick=()=>{
+let category=$('rosterCategory').value,team=$('rosterTeam').value.trim();
+if(!team){alert('Escribe el nombre del equipo.');return}
+if(!draftPlayers.length){alert('Agrega al menos una jugadora antes de guardar.');return}
+let existing=db.players.filter(p=>p.category===category&&p.team===team);
+if(existing.length&&!confirm('Ya existe un equipo con esa categoría y nombre. ¿Quieres reemplazar su plantel? Los registros históricos se conservarán.'))return;
+db.players=db.players.filter(p=>!(p.category===category&&p.team===team));
+draftPlayers.forEach((p,i)=>db.players.push({id:'p'+Date.now()+'_'+i+'_'+Math.random().toString(36).slice(2,6),...p,category,team}));
+save();refresh();renderDraft();
+alert('Equipo guardado correctamente con '+draftPlayers.length+' jugadoras.');
+};
+$('loadRoster').onclick=()=>{
+let category=$('rosterCategory').value,team=$('rosterTeam').value.trim();
+if(!team){alert('Escribe el nombre del equipo que deseas cargar.');return}
+let list=db.players.filter(p=>p.category===category&&p.team===team);
+if(!list.length){alert('No se encontró un equipo guardado con esa categoría y nombre.');return}
+draftPlayers=list.map(p=>({name:p.name,number:p.number,position:p.position||''}));
+renderDraft();
+};
+$('clearDraft').onclick=()=>{if(confirm('¿Vaciar la lista que estás preparando?')){draftPlayers=[];renderDraft()}};
+$('rosterCategory').onchange=()=>{draftPlayers=[];renderDraft();renderRoster()};
+$('rosterTeam').onchange=renderRoster;
+$('categoria').onchange=()=>{refresh()};
+
+$('analysisMatch').onchange=renderAnalysis;$('analysisPlayer').onchange=renderAnalysis;
+function download(name,content,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+$('exportCsv').onclick=()=>{let lines=[['Fecha','Rival','Categoría','Jugadora','Dorsal','Set','Velocidad km/h','Valoración','Puntaje']];db.serves.forEach(s=>{let m=db.matches.find(m=>m.id===s.matchId),p=db.players.find(p=>p.id===s.playerId);lines.push([m?.date,m?.rival,m?.category,p?.name,p?.number,s.set,s.speed,rates[s.rate].label,rates[s.rate].score])});download('moli_saque_tracker.csv','\ufeff'+lines.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n'),'text/csv;charset=utf-8')};
+$('exportJson').onclick=()=>download('respaldo_moli_saque_tracker.json',JSON.stringify(db,null,2),'application/json');
+$('importJson').onchange=async e=>{try{let obj=JSON.parse(await e.target.files[0].text());if(!obj.players||!obj.matches||!obj.serves)throw Error();db=obj;save();refresh();alert('Respaldo restaurado.')}catch{alert('No se pudo leer el archivo JSON.')}e.target.value=''};
+$('fecha').value=new Date().toISOString().slice(0,10);refresh();renderDraft();
+</script>
+</body></html>
